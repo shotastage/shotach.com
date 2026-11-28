@@ -1,3 +1,4 @@
+import "./tailwind.css";
 import "./globals.scss";
 import { Inter } from "next/font/google";
 

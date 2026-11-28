@@ -28,8 +28,6 @@ import Image from "next/image";
 export async function generateStaticParams() {
   const articlesData = await getArticles();
 
-  console.log(JSON.stringify(articlesData));
-
   return articlesData.contents.map((article) => ({
     slug: article.id,
   }));
@@ -55,9 +53,9 @@ function capitalizeFirstLetter(str: string): string {
   return str.charAt(0).toUpperCase() + str.slice(1).toLowerCase();
 }
 
-export default async function Page({ params }: { params: { slug: string } }) {
-  const articlesData = await getArticles();
-  const article = articlesData.contents.find((article: ArticleContent) => article.id === params.slug);
+export default async function Page({ params }: { params: Promise<{ slug: string }> }) {
+  const [{ slug }, articlesData] = await Promise.all([params, getArticles()]);
+  const article = articlesData.contents.find((article) => article.id === slug);
 
   if (!article) {
     return <div>Article not found</div>;
